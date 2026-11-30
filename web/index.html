@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pics de chaleur Ouagadougou</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --fond:#f6f7f9; --carte:#fff; --texte:#1c2733; --doux:#5b6b7b; --bleu:#1f3a5f; --rouge:#c0392b; --rouge-fond:#fdecea; --bord:#d9e0e8; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--fond); color:var(--texte); }
+  header { background:var(--bleu); color:#fff; padding:16px; }
+  header h1 { margin:0; font-size:1.25rem; }
+  header p { margin:4px 0 0; opacity:.85; font-size:.9rem; }
+  main { max-width:960px; margin:0 auto; padding:16px; }
+  .avertissement { background:#fff8e1; border-left:4px solid #e0a800; padding:10px 12px; font-size:.9rem; margin-bottom:16px; }
+  .reglages { display:flex; flex-wrap:wrap; gap:12px; align-items:end; margin-bottom:16px; }
+  label { font-size:.85rem; color:var(--doux); display:flex; flex-direction:column; gap:4px; }
+  input, select, button { font:inherit; padding:8px 10px; border:1px solid var(--bord); border-radius:6px; background:#fff; }
+  button { background:var(--bleu); color:#fff; border-color:var(--bleu); cursor:pointer; }
+  .resume { margin:0 0 12px; font-size:.95rem; }
+  .grille { display:grid; grid-template-columns:repeat(auto-fill, minmax(120px, 1fr)); gap:10px; }
+  .jour { background:var(--carte); border:1px solid var(--bord); border-radius:8px; padding:12px; text-align:center; }
+  .jour .date { font-size:.85rem; color:var(--doux); }
+  .jour .t { font-size:1.6rem; font-weight:700; margin:6px 0; }
+  .jour.pic { background:var(--rouge-fond); border-color:var(--rouge); }
+  .jour.pic .t { color:var(--rouge); }
+  .badge { display:inline-block; font-size:.75rem; padding:2px 8px; border-radius:10px; background:#e8edf3; color:var(--doux); }
+  .jour.pic .badge { background:var(--rouge); color:#fff; }
+  .erreur { color:var(--rouge); }
+  footer { color:var(--doux); font-size:.8rem; padding:16px; text-align:center; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Prévision des pics de chaleur à Ouagadougou</h1>
+  <p>Température maximale prévue pour les 7 prochains jours (J+1 à J+7)</p>
+</header>
+<main>
+  <div class="avertissement" id="avertissement">Outil pédagogique : ce n'est pas un bulletin météo officiel.</div>
+
+  <div class="reglages">
+    <label>Jour d'émission (soir du jour J)
+      <input type="date" id="date" min="2016-01-01" max="2020-12-24">
+    </label>
+    <label>Modèle
+      <select id="modele">
+        <option value="ridge_complet">Ridge (modèle retenu au J4)</option>
+        <option value="persistance">Persistance (référence)</option>
+      </select>
+    </label>
+    <button id="voir">Afficher</button>
+  </div>
+
+  <p class="resume" id="resume">Chargement…</p>
+  <div class="grille" id="grille"></div>
+</main>
+<footer>
+  Équipe Bangré · Projet intégrateur M1 IA · Université Aube Nouvelle · Données : NASA POWER (réanalyse MERRA-2).<br>
+  Démonstration sur la période de validation 2016-2020 ; le jeu de test 2021-2025 n'est pas encore utilisé.
+</footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const jours = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
+const fmtDate = (s) => { const d = new Date(s + "T00:00:00"); return `${jours[d.getDay()]} ${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}`; };
+const fmtC = (x, n = 1) => x.toFixed(n).replace(".", ",") + " °C";
+
+async function charger(date) {
+  const modele = $("modele").value;
+  const url = date ? `/api/previsions?date=${date}&modele=${modele}` : `/api/previsions/derniere?modele=${modele}`;
+  $("resume").textContent = "Chargement…";
+  $("grille").innerHTML = "";
+  try {
+    const r = await fetch(url);
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.erreur || r.status);
+    afficher(d);
+  } catch (e) {
+    $("resume").innerHTML = `<span class="erreur">Impossible d'afficher la prévision : ${e.message}</span>`;
+  }
+}
+
+function afficher(d) {
+  $("date").value = d.date_emission;
+  $("avertissement").textContent = d.avertissement;
+  const nPics = d.previsions.filter((p) => p.alerte_pic === 1).length;
+  $("resume").innerHTML = `Émise le <b>${fmtDate(d.date_emission)}</b> · seuil de pic : <b>${fmtC(d.seuil_pic, 2)}</b> `
+    + `(95e centile 1981-2015) · ${nPics ? `<b style="color:var(--rouge)">${nPics} jour(s) de pic prévu(s)</b>` : "aucun pic prévu"}`;
+  $("grille").innerHTML = d.previsions.map((p) => `
+    <div class="jour ${p.alerte_pic ? "pic" : ""}">
+      <div class="date">J+${p.horizon} · ${fmtDate(p.date_cible)}</div>
+      <div class="t">${fmtC(p.tmax_predite)}</div>
+      <span class="badge">${p.alerte_pic ? "Pic de chaleur" : "Pas de pic"}</span>
+    </div>`).join("");
+}
+
+$("voir").addEventListener("click", () => charger($("date").value));
+$("modele").addEventListener("change", () => charger($("date").value));
+charger("2020-04-02");   // démonstration : vague de chaleur d'avril 2020
+</script>
+</body>
+</html>

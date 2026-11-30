@@ -63,3 +63,25 @@ pip install -r requirements.txt
 - Petits commits fréquents avec un message explicite ; `git pull` avant de commencer.
 - Un notebook = un auteur ; sorties effacées avant commit ; le code partagé va dans `src/`.
 - Pas de fichiers lourds, de mots de passe ni de clés d'API dans Git.
+
+## Lancer l'application (jalon J4, tranche verticale)
+
+Aucune installation supplémentaire : l'API et la base utilisent la bibliothèque standard de Python.
+
+```bash
+python src/nettoyage.py      # data/raw -> data/processed/nasa_power_propre.csv
+python src/previsions.py     # data/processed/previsions.csv (contrat docs/contrat_interface.md)
+python src/base_donnees.py   # data/processed/bangre.sqlite (tables previsions et alertes)
+python src/api.py            # puis ouvrir http://127.0.0.1:8000
+```
+
+| Point d'accès | Rôle |
+|---|---|
+| `GET /` | Page web : prévision à 7 jours, seuil de pic en °C, avertissement |
+| `GET /api/sante` | État du service et période disponible |
+| `GET /api/previsions/derniere` | Les 7 prévisions de la dernière émission |
+| `GET /api/previsions?date=AAAA-MM-JJ` | Les 7 prévisions émises ce jour-là |
+| `GET /api/alertes?depuis=AAAA-MM-JJ` | Les alertes émises |
+
+Paramètre facultatif : `modele=ridge_complet` (par défaut) ou `modele=persistance`.
+Démonstration sur la période de validation 2016-2020 : le jeu de test 2021-2025 est réservé au jalon J5.
