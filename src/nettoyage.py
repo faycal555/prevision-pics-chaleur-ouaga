@@ -2,7 +2,7 @@
 
 Lit data/raw (jamais modifié) et écrit :
   - data/processed/nasa_power_propre.csv
-  - docs/journal_de_nettoyage.csv
+  - reports/journal_de_nettoyage.csv
 Usage : python src/nettoyage.py
 """
 from pathlib import Path
@@ -12,7 +12,7 @@ import pandas as pd
 RACINE = Path(__file__).resolve().parents[1]
 BRUT = RACINE / "data" / "raw" / "nasa_power_ouagadougou_1981_2025.csv"
 PROPRE = RACINE / "data" / "processed" / "nasa_power_propre.csv"
-JOURNAL = RACINE / "docs" / "journal_de_nettoyage.csv"
+JOURNAL = RACINE / "reports" / "journal_de_nettoyage.csv"
 
 VARIABLES = ["T2M", "T2M_MAX", "T2M_MIN", "RH2M", "WS2M", "PRECTOTCORR"]
 CODE_MANQUANT = -999

@@ -22,8 +22,8 @@ contre la chaleur pour la semaine suivante.
 | Point | 12,37° N ; 1,52° O (Ouagadougou) |
 | Période | 01/01/1981 au 31/12/2025, 16 436 jours |
 | Variables | T2M, T2M_MAX, T2M_MIN (°C), RH2M (%), WS2M (m/s), PRECTOTCORR (mm/jour) |
-| Date de téléchargement | _à compléter_ |
-| Conditions d'utilisation | _à compléter après vérification sur le site de NASA POWER_ |
+| Date de téléchargement | 03/11/2026 |
+| Conditions d'utilisation |Données publiques, non personnelles . Sous licence ouverte type Creative Commons BY 4.0  |
 
 Le fichier brut est rangé dans `data/raw/` et n'est **jamais modifié**. Toute transformation passe par un script
 de `src/` qui écrit dans `data/processed/`.
