@@ -1,4 +1,4 @@
-"""Exploration des données NASA POWER (jalon J3).
+"""Exploration des données NASA POWER (jalon J3, tâche T7 : relations entre variables).
 
 Usage : python src/exploration.py
 Lit data/processed/, écrit les figures dans reports/figures/ et les chiffres
@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 
 RACINE = Path(__file__).resolve().parents[1]
-PROPRE = RACINE / "data" / "processed" / "nasa_power_ouaga_propre.csv"
+PROPRE = RACINE / "data" / "processed" / "nasa_power_propre.csv"
 FIG = RACINE / "reports" / "figures"
 SORTIE = RACINE / "reports" / "chiffres_exploration.json"
 VARIABLES = ["T2M", "T2M_MAX", "T2M_MIN", "RH2M", "WS2M", "PRECTOTCORR"]
@@ -82,37 +82,8 @@ def main():
     c["proba_pic_si_pic_J"] = {h: round(float(df["pic"].shift(-h)[df["pic"] == 1].mean()), 2) for h in (1, 3, 7)}
 
     # ---- Figures ----
-    # 1. Distribution de T2M_MAX et seuil
-    fig, ax = plt.subplots(figsize=(5.2, 2.6))
-    ax.hist(df["T2M_MAX"], bins=60, color=BLEU, alpha=.85)
-    ax.axvline(seuil, color=ROUGE, lw=1.5)
-    ax.text(seuil + .2, ax.get_ylim()[1] * .9, f"P95 = {seuil:.2f} °C", color=ROUGE)
-    ax.set(xlabel="T2M_MAX (°C)", ylabel="Nombre de jours", title="Distribution de la température maximale (1981-2025)")
-    fig.savefig(FIG / "fig1_distribution_tmax.png"); plt.close(fig)
-
-    # 2. Cycle saisonnier : moyenne mensuelle et nombre de pics
-    fig, ax = plt.subplots(figsize=(5.2, 2.6))
-    m = df.groupby("mois")["T2M_MAX"].agg(["mean", lambda s: s.quantile(.1), lambda s: s.quantile(.9)])
-    ax.fill_between(range(1, 13), m.iloc[:, 1], m.iloc[:, 2], color=BLEU, alpha=.15, label="10e-90e centile")
-    ax.plot(range(1, 13), m["mean"], color=BLEU, marker="o", ms=3, label="Moyenne")
-    ax.axhline(seuil, color=ROUGE, ls="--", lw=1, label="Seuil P95")
-    ax2 = ax.twinx()
-    ax2.bar(range(1, 13), df.groupby("mois")["pic"].sum(), color=ROUGE, alpha=.25, width=.6)
-    ax2.set_ylabel("Jours de pic", color=ROUGE); ax2.spines["top"].set_visible(False)
-    ax.set_xticks(range(1, 13), MOIS); ax.set(ylabel="T2M_MAX (°C)", title="Cycle saisonnier et répartition des pics")
-    ax.legend(loc="lower left", fontsize=7, frameon=False)
-    fig.savefig(FIG / "fig2_saisonnalite.png"); plt.close(fig)
-
-    # 3. Évolution annuelle : Tmax moyenne et part de jours de pic
-    fig, ax = plt.subplots(figsize=(5.2, 2.6))
-    part = df.groupby("annee")["pic"].mean() * 100
-    couleurs = [GRIS if a <= 2015 else (BLEU if a <= 2020 else ROUGE) for a in part.index]
-    ax.bar(part.index, part.values, color=couleurs)
-    ax.axhline(5, color="black", lw=.8, ls=":")
-    ax.set(ylabel="Jours de pic (%)", title="Part de jours de pic par an (gris : entraînement, bleu : validation, rouge : test)")
-    ax.title.set_size(8.5)
-    fig.savefig(FIG / "fig3_pics_par_an.png"); plt.close(fig)
-
+    # Figures 1 à 3 : produites par les tâches T4 (Eugène), T5 et T6 (Hairatou).
+    # Ce script ne produit que les figures de la tâche T7.
     # 4. Autocorrélation de T2M_MAX et de son anomalie
     fig, ax = plt.subplots(figsize=(5.2, 2.4))
     h = range(1, 8)
