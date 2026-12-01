@@ -22,11 +22,17 @@ contre la chaleur pour la semaine suivante.
 | Point | 12,37° N ; 1,52° O (Ouagadougou) |
 | Période | 01/01/1981 au 31/12/2025, 16 436 jours |
 | Variables | T2M, T2M_MAX, T2M_MIN (°C), RH2M (%), WS2M (m/s), PRECTOTCORR (mm/jour) |
-| Date de téléchargement | _à compléter_ |
-| Conditions d'utilisation | _à compléter après vérification sur le site de NASA POWER_ |
+| Date de téléchargement | 03/11/2026 |
+| Conditions d'utilisation | Données publiques et non personnelles, en accès libre ; aucune licence nommée. Le projet POWER demande de citer la source et la date d'accès (https://power.larc.nasa.gov/docs/referencing/). |
 
 Le fichier brut est rangé dans `data/raw/` et n'est **jamais modifié**. Toute transformation passe par un script
 de `src/` qui écrit dans `data/processed/`.
+
+```bash
+python src/nettoyage.py      # nettoyage + reports/journal_de_nettoyage.csv (T2)
+python src/histogrammes.py   # reports/figures/fig1_histogrammes.png (T4)
+python src/exploration.py    # figures 4 et 5 + reports/chiffres_exploration.json (T7)
+```
 
 Découpage chronologique : entraînement 1981-2015, validation 2016-2020, test 2021-2025 (utilisé une seule fois, à la fin).
 

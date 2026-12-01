@@ -1,6 +1,6 @@
 # Dictionnaire des variables (tâche T3)
 
-Fichier : `data/raw/nasa_power_ouaga_1981_2025.csv` — NASA POWER, point 12,37° N ; 1,52° O (Ouagadougou),
+Fichier : `data/raw/nasa_power_ouagadougou_1981_2025.csv` — NASA POWER, point 12,37° N ; 1,52° O (Ouagadougou),
 du 01/01/1981 au 31/12/2025, 16 436 lignes. Une ligne = un jour.
 Source des valeurs : réanalyse MERRA-2 (maille ½° × ⅝°, environ 55 × 68 km), agrégée par jour par NASA POWER.
 
@@ -19,7 +19,7 @@ Source des valeurs : réanalyse MERRA-2 (maille ½° × ⅝°, environ 55 × 68 
 
 Valeur manquante : codée **-999** par NASA POWER (aucune dans ce fichier).
 
-## Variables construites (prévues pour la préparation, `src/preparation.py`, tâche T11)
+## Variables construites (`src/variables.py`, jalon J4)
 
 | Variable | Type | Unité | Définition | Remarques |
 |---|---|---|---|---|

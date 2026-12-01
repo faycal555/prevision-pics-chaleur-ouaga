@@ -1,15 +1,24 @@
-seaborn>=0.12
-statsmodels>=0.14
-jupyter>=1.0
-fastapi>=0.110
-uvicorn>=0.29
+# Versions avec lesquelles les résultats du jalon J4 (reports/journal_experiences.csv) ont été produits.
+# Python 3.14
+# Installation : pip install -r requirements.txt
+# L'API et la base SQLite (src/api.py, src/base_donnees.py) n'utilisent que la bibliothèque standard.
 
-numpy==2.5.4
-pandas==3.0.6
-scikit-learn==1.9.1
-matplotlib==3.11.2
-pytest==9.2.0
-nbformat==5.11.1
-nbconvert==7.17.2
-ipykernel==7.4.0
-reportlab==5.0.1
+# Calcul et données
+numpy==2.5.0
+pandas==3.0.3
+
+# Modélisation
+scikit-learn==1.9.0
+
+# Graphiques
+matplotlib==3.11.0
+
+# Notebooks
+notebook==7.6.5
+jupyterlab==4.6.6
+ipykernel==7.3.0
+nbformat==5.10.4
+nbconvert==7.17.1
+
+# Tests
+pytest==9.1.1
