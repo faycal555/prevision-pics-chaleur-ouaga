@@ -44,7 +44,7 @@ requirements.txt     bibliothèques Python
 .gitignore           fichiers à ne pas versionner
 data/raw/            données brutes (jamais modifiées)
 data/processed/      données préparées par les scripts
-notebooks/           01_exploration.ipynb, 02_modele_reference.ipynb, ...
+notebooks/           01_exploration, 02_modelisation, 03_evaluation (.ipynb)
 src/                 code réutilisable (.py)
 tests/               tests automatiques (absence de fuite, format des prévisions)
 models/              modèles entraînés
@@ -69,6 +69,18 @@ pip install -r requirements.txt
 - Petits commits fréquents avec un message explicite ; `git pull` avant de commencer.
 - Un notebook = un auteur ; sorties effacées avant commit ; le code partagé va dans `src/`.
 - Pas de fichiers lourds, de mots de passe ni de clés d'API dans Git.
+
+## Modélisation et évaluation (jalons J4 et J5)
+
+```bash
+python src/entrainement.py           # J4 : références et modèles en validation -> reports/journal_experiences.csv
+python src/evaluation.py choix       # J5 : modèle et seuil d'alerte choisis sur la validation -> reports/choix_modele_seuil.csv
+python src/evaluation.py test        # J5 : test 2021-2025, une seule fois (déjà fait le 30/11/2026, refuse de se relancer)
+python src/rapport_j5_pdf.py         # J5 : reports/rapport_J5.pdf, recalculé depuis reports/predictions_test.csv
+```
+
+Notebooks : `02_modelisation.ipynb` (J4) et `03_evaluation.ipynb` (J5). Le notebook 03 lit `reports/predictions_test.csv` :
+il ne réentraîne rien sur le test.
 
 ## Lancer l'application (jalon J4, tranche verticale)
 
