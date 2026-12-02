@@ -1,0 +1,8 @@
+horizon,modele_retenu,meilleur_mae_validation,tolerance_ecart_type_cv,perte_mae_vs_meilleur,mae_validation,seuil_alerte_c,f1_val_seuil_choisi,precision_val,rappel_val,f1_val_seuil_p95,f1_val_persistance
+1,Gradient boosting,Gradient boosting réglé,0.038,0.001,1.202,40.0,0.704,0.603,0.844,0.58,0.667
+2,Gradient boosting,Forêt aléatoire,0.03,0.01,1.451,39.1,0.561,0.428,0.815,0.297,0.481
+3,Ridge complet,Gradient boosting réglé,0.036,0.003,1.518,39.3,0.543,0.426,0.748,0.09,0.415
+4,Ridge complet,Ridge complet,0.04,0.0,1.554,39.1,0.552,0.423,0.793,0.054,0.393
+5,Ridge complet,Ridge complet,0.038,0.0,1.576,38.5,0.53,0.379,0.881,0.014,0.415
+6,Ridge complet,Ridge complet,0.036,0.0,1.589,39.3,0.527,0.427,0.689,0.0,0.407
+7,Ridge complet,Ridge complet,0.039,0.0,1.596,38.3,0.54,0.381,0.926,0.014,0.407
