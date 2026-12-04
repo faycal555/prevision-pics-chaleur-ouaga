@@ -43,9 +43,9 @@ def test_pas_de_test_utilise():
 
 
 def test_seuil_et_alerte():
-    s, seuil = sortie()
-    assert (s["seuil_pic"] == round(float(seuil), 2)).all()
-    # L'alerte est décidée avant l'arrondi à 0,1 °C : tolérance de 0,05 °C autour du seuil
-    alerte = s["alerte_pic"] == 1
-    assert (s.loc[alerte, "tmax_predite"] >= s.loc[alerte, "seuil_pic"] - 0.05).all()
-    assert (s.loc[~alerte, "tmax_predite"] <= s.loc[~alerte, "seuil_pic"] + 0.05).all()
+    s, p95 = sortie()
+    choix = pd.read_csv(p.CHOIX).set_index("horizon")["seuil_alerte_c"]
+    pers, m5 = s[s["modele"] == "persistance"], s[s["modele"] == "modele_j5"]
+    assert (pers["seuil_pic"] == round(float(p95), 2)).all()                    # persistance : 95e centile
+    assert (m5["seuil_pic"] == m5["horizon"].map(choix).round(2)).all()         # modèle : seuils du J5
+    assert ((s["tmax_predite"] > s["seuil_pic"]).astype(int) == s["alerte_pic"]).all()

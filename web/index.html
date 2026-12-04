@@ -45,7 +45,7 @@
     </label>
     <label>Modèle
       <select id="modele">
-        <option value="ridge_complet">Ridge (modèle retenu au J4)</option>
+        <option value="modele_j5">Modèle retenu au J5 (boosting J+1–J+2, Ridge J+3–J+7)</option>
         <option value="persistance">Persistance (référence)</option>
       </select>
     </label>
@@ -57,7 +57,7 @@
 </main>
 <footer>
   Équipe Bangré · Projet intégrateur M1 IA · Université Aube Nouvelle · Données : NASA POWER (réanalyse MERRA-2).<br>
-  Démonstration sur la période de validation 2016-2020 ; le jeu de test 2021-2025 n'est pas encore utilisé.
+  Prévisions de la période de validation 2016-2020, modèles entraînés sur 1981-2015. Pour prévoir à partir de vos observations : prototype du J7 (src/api.py, src/interface.py).
 </footer>
 
 <script>
@@ -85,13 +85,14 @@ function afficher(d) {
   $("date").value = d.date_emission;
   $("avertissement").textContent = d.avertissement;
   const nPics = d.previsions.filter((p) => p.alerte_pic === 1).length;
-  $("resume").innerHTML = `Émise le <b>${fmtDate(d.date_emission)}</b> · seuil de pic : <b>${fmtC(d.seuil_pic, 2)}</b> `
-    + `(95e centile 1981-2015) · ${nPics ? `<b style="color:var(--rouge)">${nPics} jour(s) de pic prévu(s)</b>` : "aucun pic prévu"}`;
+  $("resume").innerHTML = `Émise le <b>${fmtDate(d.date_emission)}</b> · jour de pic : T max &gt; <b>40,94 °C</b> (95e centile 1981-2015) · seuil d'alerte propre à chaque horizon (réglé sur la validation au J5) · `
+    + `${nPics ? `<b style="color:var(--rouge)">${nPics} jour(s) de pic prévu(s)</b>` : "aucun pic prévu"}`;
   $("grille").innerHTML = d.previsions.map((p) => `
     <div class="jour ${p.alerte_pic ? "pic" : ""}">
       <div class="date">J+${p.horizon} · ${fmtDate(p.date_cible)}</div>
       <div class="t">${fmtC(p.tmax_predite)}</div>
-      <span class="badge">${p.alerte_pic ? "Pic de chaleur" : "Pas de pic"}</span>
+      <span class="badge">${p.alerte_pic ? "Alerte pic" : "Pas d'alerte"}</span>
+      <div class="date">alerte si &gt; ${fmtC(p.seuil_pic)}</div>
     </div>`).join("");
 }
 

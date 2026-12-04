@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-import api  # noqa: E402
+import tableau_de_bord as api  # noqa: E402
 import base_donnees as bd  # noqa: E402
 
 ENTETE = ["date_emission", "date_cible", "horizon", "tmax_predite", "seuil_pic", "alerte_pic", "modele"]
@@ -19,7 +19,7 @@ def base_exemple(tmp_path):
         for j, emission in enumerate(["2020-04-01", "2020-04-02"]):
             for h in range(1, 8):
                 t = 41.5 if (j == 1 and h <= 2) else 39.0   # pics seulement J+1 et J+2 du 2e jour
-                w.writerow([emission, f"2020-04-{1 + j + h:02d}", h, t, 40.94, int(t > 40.94), "ridge_complet"])
+                w.writerow([emission, f"2020-04-{1 + j + h:02d}", h, t, 40.94, int(t > 40.94), "modele_j5"])
     con = bd.connecter(tmp_path / "test.sqlite")
     return con, bd.charger_csv(con, chemin_csv)
 
