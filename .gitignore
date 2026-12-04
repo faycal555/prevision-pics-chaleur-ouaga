@@ -20,6 +20,12 @@ models/*.joblib
 models/*.h5
 models/*.keras
 models/*.pt
+# Exception : le modèle du prototype (J7), recréé par src/entrainer.py et vérifié par son empreinte
+!models/modeles.joblib
+
+# Journaux du prototype (prévisions servies par l'API)
+logs/*
+!logs/.gitkeep
 
 # Base de données locale de l'application
 *.sqlite

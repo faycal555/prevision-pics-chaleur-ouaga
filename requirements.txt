@@ -1,14 +1,15 @@
-# Versions avec lesquelles les résultats du jalon J4 (reports/journal_experiences.csv) ont été produits.
+# Versions exactes avec lesquelles les résultats (J4 à J6) et le modèle du prototype (J7) ont été produits.
 # Python 3.14
 # Installation : pip install -r requirements.txt
-# L'API et la base SQLite (src/api.py, src/base_donnees.py) n'utilisent que la bibliothèque standard.
+# Le tableau de bord (src/tableau_de_bord.py, src/base_donnees.py) n'utilise que la bibliothèque standard.
 
 # Calcul et données
 numpy==2.5.0
 pandas==3.0.3
 
-# Modélisation
+# Modélisation et sauvegarde du modèle
 scikit-learn==1.9.0
+joblib==1.5.3
 
 # Graphiques
 matplotlib==3.11.0
@@ -20,8 +21,15 @@ ipykernel==7.3.0
 nbformat==5.10.4
 nbconvert==7.17.1
 
-# Tests
-pytest==9.1.1
+# Prototype J7 : API et interface
+fastapi==0.165.1
+pydantic==2.14.4
+uvicorn==0.55.0
+streamlit==1.68.0
+
+# Tests (httpx : client de test de l'API)
+pytest==9.2.0
+httpx==0.28.1
 
 # Rapport PDF du jalon J5 (src/rapport_j5_pdf.py)
 reportlab==5.1.3

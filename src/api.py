@@ -1,105 +1,100 @@
-"""Squelette d'API des prévisions (tâche T16) — bibliothèque standard Python, sans installation.
-
-Points d'accès (réponses JSON) :
-  GET /api/sante                          état du service et période disponible
-  GET /api/previsions/derniere            les 7 prévisions de la dernière émission
-  GET /api/previsions?date=AAAA-MM-JJ     les 7 prévisions émises ce jour-là
-  GET /api/alertes?depuis=AAAA-MM-JJ      les alertes émises (50 au plus)
-Paramètre facultatif sur chaque point : modele=ridge_complet (par défaut) ou persistance.
-  GET /                                   la page web (web/index.html, tâche T17)
-
-Usage : python src/api.py   puis ouvrir http://127.0.0.1:8000
+"""API de prévision (jalon J7). Lancer : uvicorn src.api:app   (depuis la racine du dépôt)
+Documentation interactive : http://127.0.0.1:8000/docs
 """
-import json
-import re
+import csv
+import os
 import sys
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from contextlib import asynccontextmanager
+from datetime import date, datetime, timedelta
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import base_donnees as bd  # noqa: E402
-
-RACINE = Path(__file__).resolve().parents[1]
-PAGE = RACINE / "web" / "index.html"
-AVERTISSEMENT = ("Outil pédagogique (projet intégrateur M1 IA) : ce n'est pas un bulletin météo officiel. "
-                 "L'absence d'alerte ne garantit pas l'absence de chaleur dangereuse.")
-MODELES = {"ridge_complet", "persistance"}
-DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+import prevision as pv
 
 
-def lignes(rows):
-    return [{k: r[k] for k in ("date_emission", "date_cible", "horizon", "tmax_predite", "seuil_pic", "alerte_pic",
-                                "modele") if k in r.keys()} for r in rows]
+
+class Observation(BaseModel):
+    date: date
+    T2M: float = Field(ge=pv.PLAGES["T2M"][0], le=pv.PLAGES["T2M"][1], description="température moyenne à 2 m (°C)")
+    T2M_MAX: float = Field(ge=pv.PLAGES["T2M_MAX"][0], le=pv.PLAGES["T2M_MAX"][1], description="température maximale (°C)")
+    T2M_MIN: float = Field(ge=pv.PLAGES["T2M_MIN"][0], le=pv.PLAGES["T2M_MIN"][1], description="température minimale (°C)")
+    RH2M: float = Field(ge=0, le=100, description="humidité relative (%)")
+    WS2M: float = Field(ge=pv.PLAGES["WS2M"][0], le=pv.PLAGES["WS2M"][1], description="vent à 2 m (m/s)")
+    PRECTOTCORR: float = Field(ge=0, le=pv.PLAGES["PRECTOTCORR"][1], description="précipitations (mm/jour)")
+
+    @model_validator(mode="after")
+    def max_superieur_min(self):
+        if self.T2M_MAX < self.T2M_MIN:
+            raise ValueError("T2M_MAX doit être supérieure ou égale à T2M_MIN")
+        return self
 
 
-def previsions_du_jour(con, modele, date):
-    rows = con.execute("SELECT * FROM previsions WHERE modele = ? AND date_emission = ? ORDER BY horizon",
-                       (modele, date)).fetchall()
-    if not rows:
-        return None
-    return {"date_emission": date, "modele": modele, "seuil_pic": rows[0]["seuil_pic"],
-            "avertissement": AVERTISSEMENT, "previsions": lignes(rows)}
+class Requete(BaseModel):
+    observations: list[Observation] = Field(min_length=8, max_length=60, description="au moins 8 jours consécutifs, jusqu'au jour t")
+    horizons: list[int] | None = Field(default=None, description="horizons voulus (1 à 7) ; par défaut tous")
+
+    @field_validator("horizons")
+    @classmethod
+    def horizons_valides(cls, h):
+        if h is not None and (not h or any(x < 1 or x > 7 for x in h)):
+            raise ValueError("les horizons doivent être des entiers de 1 à 7")
+        return h
+
+    @model_validator(mode="after")
+    def dates_consecutives(self):
+        d = [o.date for o in self.observations]
+        if any((b - a) != timedelta(days=1) for a, b in zip(d, d[1:])):
+            raise ValueError("les dates doivent être croissantes et consécutives (un jour d'écart exactement)")
+        return self
 
 
-def repondre(chemin, params, con):
-    """Retourne (code HTTP, objet JSON). Séparé du serveur pour pouvoir le tester."""
-    modele = params.get("modele", "ridge_complet")
-    if modele not in MODELES:
-        return 400, {"erreur": f"modele inconnu ; valeurs possibles : {sorted(MODELES)}"}
-    if chemin == "/api/sante":
-        r = con.execute("SELECT MIN(date_emission), MAX(date_emission), COUNT(*) FROM previsions "
-                        "WHERE modele = ?", (modele,)).fetchone()
-        return 200, {"etat": "ok", "modele": modele, "premiere_emission": r[0], "derniere_emission": r[1],
-                     "lignes": r[2]}
-    if chemin == "/api/previsions/derniere":
-        d = con.execute("SELECT MAX(date_emission) FROM previsions WHERE modele = ?", (modele,)).fetchone()[0]
-        res = previsions_du_jour(con, modele, d) if d else None
-        return (200, res) if res else (404, {"erreur": "aucune prévision en base"})
-    if chemin == "/api/previsions":
-        date = params.get("date", "")
-        if not DATE.match(date):
-            return 400, {"erreur": "paramètre date attendu au format AAAA-MM-JJ"}
-        res = previsions_du_jour(con, modele, date)
-        return (200, res) if res else (404, {"erreur": f"aucune prévision émise le {date}"})
-    if chemin == "/api/alertes":
-        depuis = params.get("depuis", "0000-01-01")
-        if not DATE.match(depuis) and depuis != "0000-01-01":
-            return 400, {"erreur": "paramètre depuis attendu au format AAAA-MM-JJ"}
-        rows = con.execute("SELECT * FROM alertes WHERE modele = ? AND date_cible >= ? "
-                           "ORDER BY date_cible, horizon LIMIT 50", (modele, depuis)).fetchall()
-        return 200, {"modele": modele, "depuis": depuis, "alertes": lignes(rows)}
-    return 404, {"erreur": "point d'accès inconnu"}
+@asynccontextmanager
+async def lifespan(app):
+    app.state.art = pv.charger_artefacts()
+    yield
 
 
-class Gestionnaire(BaseHTTPRequestHandler):
-    def _envoyer(self, code, corps, type_contenu):
-        self.send_response(code)
-        self.send_header("Content-Type", type_contenu)
-        self.send_header("Content-Length", str(len(corps)))
-        self.end_headers()
-        self.wfile.write(corps)
-
-    def do_GET(self):
-        url = urlparse(self.path)
-        if url.path in ("/", "/index.html"):
-            return self._envoyer(200, PAGE.read_bytes(), "text/html; charset=utf-8")
-        params = {k: v[0] for k, v in parse_qs(url.query).items()}
-        con = bd.connecter()
-        try:
-            code, obj = repondre(url.path, params, con)
-        finally:
-            con.close()
-        self._envoyer(code, json.dumps(obj, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8")
+app = FastAPI(title="Prévision des pics de chaleur à Ouagadougou", version="1.0",
+              description="Outil pédagogique (projet intégrateur M1 IA, équipe Bangré). Pas un bulletin météo officiel.", lifespan=lifespan)
 
 
-def main(hote="127.0.0.1", port=8000):
-    if not bd.BASE.exists():
-        print("Base absente : lancer d'abord  python src/previsions.py  puis  python src/base_donnees.py")
-        sys.exit(1)
-    print(f"API et page web sur http://{hote}:{port}  (Ctrl+C pour arrêter)")
-    ThreadingHTTPServer((hote, port), Gestionnaire).serve_forever()
+def journaliser(derniere_date, previsions):
+    """Garde une trace de chaque prévision pour la surveillance (src/surveillance.py). Aucune donnée personnelle."""
+    logs = Path(os.environ.get("PREVISION_LOGS", pv.RACINE / "logs"))
+    logs.mkdir(parents=True, exist_ok=True)
+    fichier = logs / "requetes.csv"
+    neuf = not fichier.exists()
+    with open(fichier, "a", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        if neuf:
+            w.writerow(["horodatage", "derniere_date", "horizon", "date_cible", "tmax_prevue_c", "alerte_pic"])
+        for p in previsions:
+            w.writerow([datetime.now().isoformat(timespec="seconds"), derniere_date, p["horizon"], p["date_cible"], p["tmax_prevue_c"], p["alerte_pic"]])
 
 
-if __name__ == "__main__":
-    main()
+@app.get("/sante")
+def sante():
+    return {"statut": "ok"}
+
+
+@app.get("/fiche")
+def fiche():
+    return app.state.art.fiche
+
+
+@app.post("/prevision")
+def prevision(req: Requete):
+    import pandas as pd
+    hist = pd.DataFrame([o.model_dump() for o in req.observations])
+    hist["date"] = pd.to_datetime(hist["date"]); hist = hist.set_index("date")
+    try:
+        prev = pv.prevoir(hist, app.state.art, req.horizons)
+    except ValueError as err:
+        raise HTTPException(status_code=422, detail=str(err))
+    journaliser(str(hist.index[-1].date()), prev)
+    return {"derniere_observation": str(hist.index[-1].date()), "previsions": prev,
+            "avertissement": "Outil pédagogique. Erreur moyenne attendue : voir erreur_moyenne_attendue_c (mesurée sur 2021-2025)."
+                             + (" Prévision invraisemblable détectée : ne pas l'utiliser." if not all(p["plausible"] for p in prev) else "")}
