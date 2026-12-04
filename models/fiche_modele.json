@@ -1,0 +1,136 @@
+{
+  "tache": "Prévoir la température maximale quotidienne T2M_MAX à Ouagadougou à J+1…J+7, et signaler les jours de pic (> P95 de 1981-2015).",
+  "avertissement": "Outil pédagogique, pas un bulletin météo officiel. Valide pour ce point de réanalyse NASA POWER seulement.",
+  "donnees": {
+    "fichier": "data/processed/nasa_power_propre.csv",
+    "sha256": "d533c0c1fcd787f3afaf9fcd07ab14ed1da566d22c2b5115e94721e683bbee4b",
+    "periode": "1981-01-01 → 2025-12-31",
+    "n_jours": 16436
+  },
+  "entrainement": {
+    "cibles_jusqu_au": "2015-12-31",
+    "climatologie_sur": "1981-2015",
+    "seuil_pic_c": 40.94,
+    "date_creation": "2026-12-04T10:41:04+00:00",
+    "graine": 42,
+    "commit": "fab0ea8"
+  },
+  "modeles": {
+    "1": "Gradient boosting",
+    "2": "Gradient boosting",
+    "3": "Ridge complet",
+    "4": "Ridge complet",
+    "5": "Ridge complet",
+    "6": "Ridge complet",
+    "7": "Ridge complet"
+  },
+  "seuils_alerte_c": {
+    "1": 40.0,
+    "2": 39.1,
+    "3": 39.3,
+    "4": 39.1,
+    "5": 38.5,
+    "6": 39.3,
+    "7": 38.3
+  },
+  "variables": [
+    "tmax_t0",
+    "tmax_t-1",
+    "tmax_t-2",
+    "tmin_t0",
+    "t2m_t0",
+    "rh_t0",
+    "ws_t0",
+    "pluie_t0",
+    "moy_7j",
+    "var_7j",
+    "anom_t0",
+    "clim_cible",
+    "doy_sin",
+    "doy_cos"
+  ],
+  "historique_necessaire_jours": 8,
+  "performance_test_avant_reentrainement": {
+    "1": {
+      "mae_test": 1.145,
+      "mae_meilleure_reference": 1.311,
+      "gain_vs_reference_pct": 12.7,
+      "precision_pic": 0.608,
+      "rappel_pic": 0.774,
+      "f1_pic": 0.681,
+      "n_jours_test": 1826
+    },
+    "2": {
+      "mae_test": 1.359,
+      "mae_meilleure_reference": 1.684,
+      "gain_vs_reference_pct": 19.3,
+      "precision_pic": 0.467,
+      "rappel_pic": 0.836,
+      "f1_pic": 0.6,
+      "n_jours_test": 1826
+    },
+    "3": {
+      "mae_test": 1.451,
+      "mae_meilleure_reference": 1.693,
+      "gain_vs_reference_pct": 14.3,
+      "precision_pic": 0.498,
+      "rappel_pic": 0.788,
+      "f1_pic": 0.61,
+      "n_jours_test": 1826
+    },
+    "4": {
+      "mae_test": 1.484,
+      "mae_meilleure_reference": 1.693,
+      "gain_vs_reference_pct": 12.3,
+      "precision_pic": 0.47,
+      "rappel_pic": 0.801,
+      "f1_pic": 0.592,
+      "n_jours_test": 1826
+    },
+    "5": {
+      "mae_test": 1.527,
+      "mae_meilleure_reference": 1.693,
+      "gain_vs_reference_pct": 9.8,
+      "precision_pic": 0.402,
+      "rappel_pic": 0.897,
+      "f1_pic": 0.555,
+      "n_jours_test": 1826
+    },
+    "6": {
+      "mae_test": 1.549,
+      "mae_meilleure_reference": 1.693,
+      "gain_vs_reference_pct": 8.5,
+      "precision_pic": 0.502,
+      "rappel_pic": 0.726,
+      "f1_pic": 0.594,
+      "n_jours_test": 1826
+    },
+    "7": {
+      "mae_test": 1.557,
+      "mae_meilleure_reference": 1.693,
+      "gain_vs_reference_pct": 8.0,
+      "precision_pic": 0.387,
+      "rappel_pic": 0.911,
+      "f1_pic": 0.543,
+      "n_jours_test": 1826
+    }
+  },
+  "note_performance": "Mesurée une seule fois sur le test 2021-2025 au jalon J5, avec des modèles entraînés sur les cibles ≤ 2015. Elle ne s'applique au modèle livré que si cibles_jusqu_au = 2015-12-31.",
+  "versions": {
+    "python": "3.14.3",
+    "numpy": "2.5.0",
+    "pandas": "3.0.3",
+    "scikit-learn": "1.9.0",
+    "joblib": "1.5.3"
+  },
+  "fichier_modele": "modeles.joblib",
+  "sha256_fichier_modele": "75988af0d5d8f2173719fe6c52dcbd91b9679edc7615d23ecb8de1cf34e0b230",
+  "securite": "Fichier joblib : ne jamais charger un fichier d'origine inconnue ; le service vérifie l'empreinte avant lecture. Un fichier créé avec d'autres versions de scikit-learn peut échouer ou donner d'autres résultats.",
+  "limites": [
+    "Un seul point de réanalyse, pas une station.",
+    "Le seuil de pic est figé sur 1981-2015 alors que la part de pics augmente (5,0 % → 7,4 % → 8,0 %).",
+    "Au-delà de J+3 le gain sur la climatologie est faible (voir performance_test…).",
+    "Les pics sont sous-estimés de 1 à 2,4 °C en moyenne."
+  ],
+  "donnees_personnelles": "aucune"
+}

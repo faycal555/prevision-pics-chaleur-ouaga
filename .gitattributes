@@ -1,0 +1,4 @@
+# Fichiers binaires : jamais de conversion des fins de ligne (sinon l'empreinte du modèle change)
+*.joblib binary
+*.png binary
+*.pdf binary
