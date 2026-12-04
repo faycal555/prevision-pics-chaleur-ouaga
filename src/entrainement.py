@@ -119,7 +119,12 @@ def main():
 
     JOURNAL.parent.mkdir(exist_ok=True)
     journal = pd.DataFrame(lignes)
-    journal.to_csv(JOURNAL, index=False)
+    # On conserve les lignes ajoutées au jalon J6 (src/amelioration.py) : relancer le J4 ne les efface pas.
+    garde = pd.DataFrame()
+    if JOURNAL.exists():
+        ancien = pd.read_csv(JOURNAL)
+        garde = ancien[ancien["commentaire"].fillna("").astype(str).str.startswith("J6")]
+    pd.concat([journal, garde], ignore_index=True).to_csv(JOURNAL, index=False)
     print("seuil P95 =", round(seuil, 2), "| lignes de journal :", len(journal))
     return journal
 
