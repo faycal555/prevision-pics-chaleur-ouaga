@@ -1,0 +1,4 @@
+modele,entrainement_s,energie_mWh,taille_ko,prediction_ms,mae_validation_J3,fois_plus_d_energie_que_ridge
+Ridge complet,0.017,0.2127,3.2051,2.1894,1.518,1.0
+Forêt aléatoire,3.2642,40.8022,27443.9404,38.4406,1.519,191.7875
+Gradient boosting,0.307,3.8376,380.3223,3.5037,1.542,18.0385
