@@ -1,0 +1,43 @@
+perturbation,horizon,n_dates,refusees,decalage_moyen_c,decalage_abs_moyen_c,alertes_modifiees_pct
+Dernier T2M_MAX +2 °C,1,362,0,0.92,0.968,7.459
+Dernier T2M_MAX +2 °C,2,362,0,0.417,0.568,2.762
+Dernier T2M_MAX +2 °C,3,362,0,0.386,0.386,3.039
+Dernier T2M_MAX +2 °C,4,362,0,0.259,0.259,1.934
+Dernier T2M_MAX +2 °C,5,362,0,0.169,0.169,0.829
+Dernier T2M_MAX +2 °C,6,362,0,0.086,0.086,0.552
+Dernier T2M_MAX +2 °C,7,362,0,0.039,0.039,0.829
+Dernier T2M_MAX −2 °C,1,362,0,-0.696,0.773,7.182
+Dernier T2M_MAX −2 °C,2,362,0,-0.296,0.424,3.039
+Dernier T2M_MAX −2 °C,3,362,0,-0.386,0.386,3.039
+Dernier T2M_MAX −2 °C,4,362,0,-0.259,0.259,1.657
+Dernier T2M_MAX −2 °C,5,362,0,-0.169,0.169,0.276
+Dernier T2M_MAX −2 °C,6,362,0,-0.086,0.086,0.829
+Dernier T2M_MAX −2 °C,7,362,0,-0.039,0.039,0.552
+"Dernier T2M_MAX ×1,1 (+10 %)",1,362,0,1.619,1.65,13.536
+"Dernier T2M_MAX ×1,1 (+10 %)",2,362,0,0.67,0.841,3.867
+"Dernier T2M_MAX ×1,1 (+10 %)",3,362,0,0.672,0.672,4.696
+"Dernier T2M_MAX ×1,1 (+10 %)",4,362,0,0.451,0.451,3.039
+"Dernier T2M_MAX ×1,1 (+10 %)",5,362,0,0.294,0.294,1.381
+"Dernier T2M_MAX ×1,1 (+10 %)",6,362,0,0.149,0.149,1.105
+"Dernier T2M_MAX ×1,1 (+10 %)",7,362,0,0.067,0.067,0.829
+"Dernier T2M_MAX ×0,9 (−10 %)",1,362,0,-1.021,1.136,10.773
+"Dernier T2M_MAX ×0,9 (−10 %)",2,362,0,-0.454,0.616,5.801
+"Dernier T2M_MAX ×0,9 (−10 %)",3,362,0,-0.672,0.672,7.182
+"Dernier T2M_MAX ×0,9 (−10 %)",4,362,0,-0.452,0.452,3.591
+"Dernier T2M_MAX ×0,9 (−10 %)",5,362,0,-0.294,0.294,1.934
+"Dernier T2M_MAX ×0,9 (−10 %)",6,362,0,-0.149,0.149,1.657
+"Dernier T2M_MAX ×0,9 (−10 %)",7,362,0,-0.067,0.067,0.829
+Dernière humidité +20 points,1,362,0,-0.279,0.286,0.829
+Dernière humidité +20 points,2,362,0,-0.267,0.273,3.039
+Dernière humidité +20 points,3,362,0,-0.595,0.595,4.972
+Dernière humidité +20 points,4,362,0,-0.647,0.647,5.249
+Dernière humidité +20 points,5,362,0,-0.72,0.72,3.867
+Dernière humidité +20 points,6,362,0,-0.774,0.774,7.735
+Dernière humidité +20 points,7,362,0,-0.788,0.788,4.972
+Dernière humidité −20 points,1,362,0,0.368,0.374,0.552
+Dernière humidité −20 points,2,362,0,0.267,0.284,1.657
+Dernière humidité −20 points,3,362,0,0.596,0.596,3.591
+Dernière humidité −20 points,4,362,0,0.648,0.648,3.315
+Dernière humidité −20 points,5,362,0,0.722,0.722,2.762
+Dernière humidité −20 points,6,362,0,0.776,0.776,4.972
+Dernière humidité −20 points,7,362,0,0.79,0.79,4.144

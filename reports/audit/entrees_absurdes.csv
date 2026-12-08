@@ -1,0 +1,4 @@
+entree_absurde,n_dates,refusees
+"Fahrenheit au lieu de Celsius (T2M_MAX × 1,8 + 32)",362,362
+Humidité saisie en fraction (0-1) au lieu de % (les 8 jours),362,362
+Valeur manquante dans T2M_MAX,362,362

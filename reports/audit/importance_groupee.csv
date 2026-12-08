@@ -1,0 +1,19 @@
+horizon,modele,groupe,hausse_mae,ecart_type,mae_depart
+1,Gradient boosting,"Saison du jour visé (climatologie, sin, cos)",0.167,0.01,1.202
+1,Gradient boosting,"Températures maximales récentes (t, t-1, t-2, moy. 7 j, var. 7 j, écart au climat)",1.877,0.046,1.202
+1,Gradient boosting,Température minimale et moyenne du jour,0.067,0.006,1.202
+1,Gradient boosting,Humidité du jour,0.067,0.008,1.202
+1,Gradient boosting,Vent du jour,0.069,0.008,1.202
+1,Gradient boosting,Pluie du jour,0.17,0.012,1.202
+3,Ridge complet,"Saison du jour visé (climatologie, sin, cos)",2.332,0.047,1.518
+3,Ridge complet,"Températures maximales récentes (t, t-1, t-2, moy. 7 j, var. 7 j, écart au climat)",0.215,0.018,1.518
+3,Ridge complet,Température minimale et moyenne du jour,0.057,0.01,1.518
+3,Ridge complet,Humidité du jour,0.273,0.015,1.518
+3,Ridge complet,Vent du jour,0.018,0.006,1.518
+3,Ridge complet,Pluie du jour,0.005,0.001,1.518
+7,Ridge complet,"Saison du jour visé (climatologie, sin, cos)",2.159,0.059,1.596
+7,Ridge complet,"Températures maximales récentes (t, t-1, t-2, moy. 7 j, var. 7 j, écart au climat)",0.158,0.016,1.596
+7,Ridge complet,Température minimale et moyenne du jour,0.087,0.007,1.596
+7,Ridge complet,Humidité du jour,0.422,0.014,1.596
+7,Ridge complet,Vent du jour,-0.003,0.002,1.596
+7,Ridge complet,Pluie du jour,0.002,0.001,1.596

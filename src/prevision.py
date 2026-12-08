@@ -54,6 +54,9 @@ def valider_historique(hist):
             raise ValueError(f"{c} contient des valeurs manquantes")
         if not hist[c].between(bas, haut).all():
             raise ValueError(f"{c} hors de la plage plausible [{bas} ; {haut}]")
+    if hist["RH2M"].max() <= 2.0:
+        raise ValueError("RH2M semble saisie en fraction (0 à 1) ou en pourcentage erroné : "
+                         "l'humidité doit être en % (jamais sous 5 % à Ouagadougou sur 1981-2025)")
     if (hist["T2M_MAX"] < hist["T2M_MIN"]).any():
         raise ValueError("T2M_MAX inférieure à T2M_MIN")
     return hist.tail(v.FENETRE_MIN)
