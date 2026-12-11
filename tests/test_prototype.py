@@ -167,3 +167,37 @@ def test_interface_streamlit_s_execute_sans_erreur():
     assert not at.exception
     at.button[0].click().run()
     assert not at.exception and len(at.dataframe) == 2     # le tableau de saisie + le tableau des prévisions
+
+
+def test_interface_date_choisie_remplit_le_tableau_avec_la_base(donnees):
+    import datetime
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_file(str(RACINE / "src" / "interface.py"), default_timeout=60).run()
+    at.date_input(key="depart").set_value(datetime.date(2019, 4, 1)).run()
+    assert not at.exception
+    saisie = at.dataframe[0].value if at.dataframe else None
+    if saisie is None:      # selon la version de Streamlit, le data_editor est exposé à part
+        saisie = at.get("arrow_data_frame")[0].value
+    attendu = donnees[0].loc["2019-03-25":"2019-04-01"]
+    assert list(saisie["date"]) == [d.strftime("%Y-%m-%d") for d in attendu.index]
+    assert saisie["T2M_MAX"].round(2).tolist() == attendu["T2M_MAX"].round(2).tolist()
+
+
+def test_interface_compare_la_prevision_a_l_observe():
+    import datetime
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_file(str(RACINE / "src" / "interface.py"), default_timeout=60).run()
+    at.date_input(key="depart").set_value(datetime.date(2019, 4, 1)).run()
+    at.button[0].click().run()
+    assert not at.exception
+    detail = at.dataframe[-1].value
+    assert "T max observée (°C)" in detail.columns and detail["T max observée (°C)"].notna().all()
+    assert {m.label for m in at.metric} >= {"Erreur moyenne", "Pics réels", "Pics manqués", "Fausses alertes"}
+
+
+def test_interface_sans_observe_apres_la_fin_des_donnees():
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_file(str(RACINE / "src" / "interface.py"), default_timeout=60).run()
+    at.button[0].click().run()          # date par défaut : 31/12/2025, jours visés hors de la base
+    assert not at.exception and len(at.metric) == 0
+    assert "T max observée (°C)" not in at.dataframe[-1].value.columns
